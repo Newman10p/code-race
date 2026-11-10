@@ -37,7 +37,6 @@ export function Navbar() {
       : [
           { label: "Learn", to: "/learn", icon: BookOpen },
           { label: "Projects", to: "/projects", icon: FileText },
-          { label: "Profile", to: "/profile", icon: UserRound },
           { label: "Competitions", to: "/competitions", icon: Trophy },
           { label: "Hub", to: "/collab", icon: Users },
           { label: "Results", to: "/results", icon: Trophy },

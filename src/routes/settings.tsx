@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
 import { GlowCard } from "@/components/GlowCard";
+import { ProfileCard } from "@/components/ProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -143,6 +144,8 @@ function SettingsPage() {
           <span className="text-primary">Settings</span>
         </h1>
         <p className="mb-8 text-muted-foreground">Customize your experience.</p>
+
+        <ProfileCard />
 
         {/* Theme picker */}
         <GlowCard className="mb-8">
