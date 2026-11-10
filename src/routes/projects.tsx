@@ -145,6 +145,8 @@ function LearnerView({ userId, email }: { userId: string; email: string | null }
             <p className="font-semibold">{s.title}</p>
             <p className="text-xs text-muted-foreground">Sent {new Date(s.created_at).toLocaleString()}</p>
             <LinkList s={s} />
+            <div className="mt-2"><StatusPill s={s} /></div>
+            {s.feedback && <p className="mt-2 text-sm"><span className="text-muted-foreground">Feedback: </span>{s.feedback}</p>}
           </div>
           <Button variant="ghost" size="icon" className="text-destructive" onClick={() => remove(s.id)}><Trash2 className="h-4 w-4" /></Button>
         </GlowCard>
@@ -170,12 +172,19 @@ function LinkList({ s }: { s: any }) {
 }
 
 function ReviewerView() {
+  const { isSetter } = useUserRole();
   const [rows, setRows] = useState<any[]>([]);
+  const [rubrics, setRubrics] = useState<any[]>([]);
   const [q, setQ] = useState("");
+  const [school, setSchool] = useState("all");
+  const [status, setStatus] = useState("all");
 
+  const load = () => supabase.from("project_submissions").select("*").order("created_at", { ascending: false })
+    .then(({ data }) => setRows(data || []));
   useEffect(() => {
-    supabase.from("project_submissions").select("*").order("created_at", { ascending: false })
-      .then(({ data }) => setRows(data || []));
+    load();
+    supabase.from("criteria_rubrics").select("id, title, dimensions, passing_score").order("created_at", { ascending: false })
+      .then(({ data }) => setRubrics(data || []));
   }, []);
 
   const open = async (s: any) => {
@@ -184,13 +193,29 @@ function ReviewerView() {
     window.open(data.signedUrl, "_blank");
   };
 
+  const schools = Array.from(new Set(rows.map((r) => r.school_name || "No school linked"))).sort();
   const filtered = rows.filter((r) =>
-    `${r.learner_name} ${r.school_name ?? ""} ${r.title}`.toLowerCase().includes(q.toLowerCase()));
+    `${r.learner_name} ${r.school_name ?? ""} ${r.title}`.toLowerCase().includes(q.toLowerCase()) &&
+    (school === "all" || (r.school_name || "No school linked") === school) &&
+    (status === "all" || r.review_status === status));
+  const counts = { pending: rows.filter((r) => r.review_status === "pending").length, reviewed: rows.filter((r) => r.review_status === "reviewed").length };
 
   return (
     <>
-      <Input placeholder="Search by learner, school or project" value={q} onChange={(e) => setQ(e.target.value)} />
-      {filtered.length === 0 && <p className="text-sm text-muted-foreground">No submissions yet.</p>}
+      <div className="grid gap-2 sm:grid-cols-3">
+        <Input placeholder="Search by learner, school or project" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select value={school} onChange={(e) => setSchool(e.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+          <option value="all">All schools</option>
+          {schools.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+          <option value="all">All statuses</option>
+          <option value="pending">Awaiting review ({counts.pending})</option>
+          <option value="reviewed">Reviewed ({counts.reviewed})</option>
+          <option value="needs_changes">Needs changes</option>
+        </select>
+      </div>
+      {filtered.length === 0 && <p className="text-sm text-muted-foreground">No submissions match.</p>}
       {filtered.map((s) => (
         <GlowCard key={s.id} className="space-y-2 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -198,17 +223,96 @@ function ReviewerView() {
               <p className="font-semibold">{s.learner_name}</p>
               <p className="text-xs text-muted-foreground">{s.school_name || "No school linked"} · {new Date(s.created_at).toLocaleString()}</p>
             </div>
-            {s.document_path && (
-              <Button size="sm" variant="outline" onClick={() => open(s)}>
-                <Download className="mr-1 h-4 w-4" />{s.document_name || "Design document"}
-              </Button>
-            )}
+            <div className="flex items-center gap-2">
+              <StatusPill s={s} />
+              {s.document_path && (
+                <Button size="sm" variant="outline" onClick={() => open(s)}>
+                  <Download className="mr-1 h-4 w-4" />{s.document_name || "Design document"}
+                </Button>
+              )}
+            </div>
           </div>
           <p className="font-medium">{s.title}</p>
           {s.description && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{s.description}</p>}
           <LinkList s={s} />
+          {isSetter ? <ReviewPanel s={s} rubrics={rubrics} onSaved={load} /> : s.feedback && (
+            <p className="rounded-md border border-border bg-card p-2 text-sm"><span className="text-muted-foreground">Setter feedback: </span>{s.feedback}</p>
+          )}
         </GlowCard>
       ))}
     </>
+  );
+}
+
+function StatusPill({ s }: { s: any }) {
+  const label = s.review_status === "reviewed" ? `Reviewed${s.total_score != null ? ` · ${Math.round(s.total_score)}%` : ""}`
+    : s.review_status === "needs_changes" ? "Needs changes" : "Awaiting review";
+  const tone = s.review_status === "reviewed" ? "border-primary/50 text-primary" : s.review_status === "needs_changes" ? "border-destructive/50 text-destructive" : "border-border text-muted-foreground";
+  return <span className={`rounded-full border px-2 py-0.5 text-xs ${tone}`}>{label}</span>;
+}
+
+function ReviewPanel({ s, rubrics, onSaved }: { s: any; rubrics: any[]; onSaved: () => void }) {
+  const [openPanel, setOpenPanel] = useState(false);
+  const [rubricId, setRubricId] = useState<string>(s.rubric_id || "");
+  const [scores, setScores] = useState<Record<string, number>>(s.dimension_scores || {});
+  const [feedback, setFeedback] = useState(s.feedback || "");
+  const [overall, setOverall] = useState<string>(s.total_score != null ? String(s.total_score) : "");
+  const [busy, setBusy] = useState(false);
+  const rubric = rubrics.find((r) => r.id === rubricId);
+  const dims: any[] = (rubric?.dimensions as any[]) || [];
+  const totalWeight = dims.reduce((a, d) => a + (Number(d.weight) || 0), 0);
+  const computed = rubric && totalWeight > 0
+    ? dims.reduce((a, d) => a + Math.min(Number(scores[d.key]) || 0, Number(d.weight) || 0), 0) / totalWeight * 100
+    : null;
+
+  const save = async (st: "reviewed" | "needs_changes") => {
+    const total = computed ?? (overall.trim() ? Number(overall) : null);
+    if (total != null && (isNaN(total) || total < 0 || total > 100)) return toast.error("Score must be 0–100.");
+    setBusy(true);
+    const { error } = await supabase.rpc("review_project_submission", {
+      _id: s.id, _status: st, _rubric: rubricId || (null as any), _scores: scores as any,
+      _total: total as any, _feedback: feedback.trim() || (null as any),
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success(st === "reviewed" ? "Review saved." : "Marked as needing changes.");
+    setOpenPanel(false); onSaved();
+  };
+
+  if (!openPanel) return (
+    <Button size="sm" variant="outline" onClick={() => setOpenPanel(true)}>{s.review_status === "pending" ? "Review & grade" : "Edit review"}</Button>
+  );
+
+  return (
+    <div className="space-y-3 rounded-lg border border-primary/30 bg-card/60 p-3">
+      <select value={rubricId} onChange={(e) => setRubricId(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+        <option value="">No rubric — give an overall score</option>
+        {rubrics.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
+      </select>
+      {rubric ? (
+        <div className="space-y-2">
+          {dims.map((d) => (
+            <div key={d.key} className="flex items-center justify-between gap-2 text-sm">
+              <span>{d.label}</span>
+              <div className="flex items-center gap-1">
+                <Input type="number" min={0} max={d.weight} className="h-8 w-20" value={scores[d.key] ?? ""}
+                  onChange={(e) => setScores({ ...scores, [d.key]: Number(e.target.value) })} />
+                <span className="text-xs text-muted-foreground">/ {d.weight}</span>
+              </div>
+            </div>
+          ))}
+          <p className="text-sm">Total: <span className="font-semibold text-primary">{Math.round(computed ?? 0)}%</span>
+            {rubric.passing_score != null && <span className="text-muted-foreground"> · pass mark {rubric.passing_score}%</span>}</p>
+        </div>
+      ) : (
+        <Input type="number" min={0} max={100} placeholder="Overall score (0–100)" value={overall} onChange={(e) => setOverall(e.target.value)} />
+      )}
+      <Textarea rows={3} placeholder="Feedback for the learner" value={feedback} onChange={(e) => setFeedback(e.target.value)} />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" disabled={busy} onClick={() => save("reviewed")}>Save review</Button>
+        <Button size="sm" variant="outline" disabled={busy} onClick={() => save("needs_changes")}>Needs changes</Button>
+        <Button size="sm" variant="ghost" onClick={() => setOpenPanel(false)}>Cancel</Button>
+      </div>
+    </div>
   );
 }
