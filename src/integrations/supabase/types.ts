@@ -1638,48 +1638,69 @@ export type Database = {
         Row: {
           created_at: string
           description: string
+          dimension_scores: Json
           document_name: string | null
           document_path: string | null
           extra_links: Json
+          feedback: string | null
           id: string
           learner_name: string
           organization_id: string | null
           project_url: string | null
           repo_url: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rubric_id: string | null
           school_name: string | null
           title: string
+          total_score: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
           description?: string
+          dimension_scores?: Json
           document_name?: string | null
           document_path?: string | null
           extra_links?: Json
+          feedback?: string | null
           id?: string
           learner_name: string
           organization_id?: string | null
           project_url?: string | null
           repo_url?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rubric_id?: string | null
           school_name?: string | null
           title: string
+          total_score?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
           description?: string
+          dimension_scores?: Json
           document_name?: string | null
           document_path?: string | null
           extra_links?: Json
+          feedback?: string | null
           id?: string
           learner_name?: string
           organization_id?: string | null
           project_url?: string | null
           repo_url?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rubric_id?: string | null
           school_name?: string | null
           title?: string
+          total_score?: number | null
           updated_at?: string
           user_id?: string
         }
@@ -1689,6 +1710,13 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_submissions_rubric_id_fkey"
+            columns: ["rubric_id"]
+            isOneToOne: false
+            referencedRelation: "criteria_rubrics"
             referencedColumns: ["id"]
           },
         ]
@@ -1980,6 +2008,17 @@ export type Database = {
         Returns: Json
       }
       record_competition_strike: { Args: { _comp: string }; Returns: number }
+      review_project_submission: {
+        Args: {
+          _feedback: string
+          _id: string
+          _rubric: string
+          _scores: Json
+          _status: string
+          _total: number
+        }
+        Returns: undefined
+      }
       server_now: { Args: never; Returns: string }
       submit_competition: { Args: { _comp: string }; Returns: number }
     }
