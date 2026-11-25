@@ -85,6 +85,20 @@
       "when": 1794302344246,
       "tag": "0011_project_review_workbench",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795604924793,
+      "tag": "0012_tighten_game_session_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795604941287,
+      "tag": "0013_patrons_view_student_race_results",
+      "breakpoints": true
     }
   ]
 }

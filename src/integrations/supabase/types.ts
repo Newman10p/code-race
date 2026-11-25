@@ -1995,12 +1995,16 @@ export type Database = {
       is_my_org_member: { Args: { _user: string }; Returns: boolean }
       is_org_creator: { Args: { _org: string }; Returns: boolean }
       is_org_patron: { Args: { _org: string }; Returns: boolean }
+      is_session_host: { Args: { _session: string }; Returns: boolean }
+      is_session_player: { Args: { _session: string }; Returns: boolean }
       is_shared_with_me: {
         Args: { _id: string; _type: string }
         Returns: boolean
       }
       is_staff: { Args: never; Returns: boolean }
       my_org_ids: { Args: never; Returns: string[] }
+      owns_participant: { Args: { _participant: string }; Returns: boolean }
+      participant_session: { Args: { _participant: string }; Returns: string }
       patron_can_use_folder: { Args: { _folder: string }; Returns: boolean }
       patron_can_use_quiz: { Args: { _quiz: string }; Returns: boolean }
       record_competition_fullscreen: {
