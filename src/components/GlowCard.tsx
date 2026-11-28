@@ -13,7 +13,7 @@ export function GlowCard({ children, className, onClick, id }: GlowCardProps) {
       id={id}
       onClick={onClick}
       className={cn(
-        "rounded-xl bg-card p-6 glow-card",
+        "rounded-lg bg-card p-6 glow-card",
         onClick && "cursor-pointer",
         className
       )}

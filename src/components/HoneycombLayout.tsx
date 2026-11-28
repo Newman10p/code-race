@@ -31,7 +31,7 @@ export function HoneycombLayout({ children, className }: HoneycombLayoutProps) {
   return (
     <div
       ref={ref}
-      className={cn("min-h-screen honeycomb-bg honeycomb-trail bg-background", className)}
+      className={cn("min-h-screen honeycomb-bg bg-background", className)}
     >
       {children}
     </div>
