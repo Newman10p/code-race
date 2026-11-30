@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/PageHeader";
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -8,6 +10,7 @@ import { ArrowLeft, Trophy, Ban, Crown, Medal } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/standings")({
+  head: () => pageMeta("Tournament standings", "Follow CodeRace tournament qualification and elimination standings."),
   validateSearch: (search: Record<string, unknown>) => ({
     sessionId: (search.sessionId as string) || "",
   }),
@@ -71,16 +74,8 @@ function Standings() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-4xl px-4 py-8">
-        <div className="mb-6 flex items-center gap-3">
-          <Link to="/launch" search={{ sessionId }}>
-            <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>
-          </Link>
-          <h1 className="text-2xl font-bold">
-            <Trophy className="mr-2 inline h-6 w-6 text-primary" />
-            Tournament Standings
-          </h1>
-        </div>
+      <main className="app-page">
+        <PageHeader title="Tournament standings" context="Race progress" icon={Trophy} />
 
         {/* Survivors / Top players */}
         <GlowCard className="mb-6">
@@ -113,7 +108,7 @@ function Standings() {
         {sortedRoundNums.length > 0 && (
           <GlowCard className="mb-6">
             <h2 className="mb-3 flex items-center gap-2 font-bold">
-              <Medal className="h-4 w-4 text-yellow-500" /> Elimination History
+              <Medal className="h-4 w-4 text-warning" /> Elimination History
             </h2>
             <div className="space-y-4">
               {sortedRoundNums.map((rn) => (

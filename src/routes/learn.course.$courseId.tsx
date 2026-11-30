@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -9,6 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/learn/course/$courseId")({
+  head: () => pageMeta("Lesson course", "Explore CodeRace course lessons and track your learning progress."),
   component: LearnCourse,
 });
 
@@ -53,7 +55,7 @@ function LearnCourse() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main className="app-page app-page--reading">
         <Link to="/learn" search={{ tab: "lessons" }}>
           <Button variant="ghost" size="sm" className="mb-4">
             <ArrowLeft className="h-4 w-4" /> Back to Learn

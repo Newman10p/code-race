@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -31,9 +33,7 @@ function ManualPage() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -41,18 +41,11 @@ function ManualPage() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-4xl px-4 py-8">
-        <div className="mb-8 flex items-center gap-3">
-          <Link to="/dashboard">
-            <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>
-          </Link>
-          <h1 className="text-2xl font-bold">
-            <span className="text-primary">CodeRace</span> Setter Manual
-          </h1>
-        </div>
+      <main className="app-page app-page--reading">
+        <PageHeader title="Setter manual" context="CodeRace reference" icon={BookOpen} />
 
         {/* Table of Contents */}
-        <GlowCard className="mb-8">
+        <section className="mb-8 border-b border-border pb-8">
           <h2 className="font-semibold mb-3">📑 Table of Contents</h2>
           <div className="grid gap-4 sm:grid-cols-2 text-sm">
             {[
@@ -74,10 +67,10 @@ function ManualPage() {
               </div>
             ))}
           </div>
-        </GlowCard>
+        </section>
 
         <div className="space-y-6">
-          <GlowCard id="overview">
+          <section className="manual-section" id="overview">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Zap className="h-5 w-5 text-primary" /> 1. Platform Overview
             </h2>
@@ -93,9 +86,9 @@ function ManualPage() {
                 <li><strong>PIN</strong> – A 6-digit code students use to join your race</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="folders">
+          <section className="manual-section" id="folders">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <FolderOpen className="h-5 w-5 text-primary" /> 2. Managing Folders
             </h2>
@@ -104,18 +97,18 @@ function ManualPage() {
               <p><strong>Opening a folder:</strong> Click on any folder card to see its quizzes.</p>
               <p><strong>Deleting a folder:</strong> Hover over a folder and click the red trash icon. <span className="text-destructive">Warning: This deletes ALL quizzes and questions inside it.</span></p>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="themes">
+          <section className="manual-section" id="themes">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Palette className="h-5 w-5 text-primary" /> 3. Theme Picker
             </h2>
             <div className="space-y-3 text-sm text-muted-foreground">
               <p>Open <strong>Settings → Theme Color</strong> and pick Cyan, Blue, Red, Purple, or Yellow. Your choice is saved to your profile and follows you across devices. The honeycomb background glows in the active theme color around your mouse cursor.</p>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="tips">
+          <section className="manual-section" id="tips">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Zap className="h-5 w-5 text-primary" /> 4. Tips & Best Practices
             </h2>
@@ -132,8 +125,8 @@ function ManualPage() {
                 <li><strong>Answers stay hidden:</strong> during a race learners only see whether their own pick was right or wrong — the correct option is never revealed on screen.</li>
               </ul>
             </div>
-          </GlowCard>
-          <GlowCard id="quizzes">
+          </section>
+          <section className="manual-section" id="quizzes">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <BookOpen className="h-5 w-5 text-primary" /> 5. Creating & Editing Quizzes
             </h2>
@@ -143,9 +136,9 @@ function ManualPage() {
               <p><strong>Save:</strong> Always click <span className="text-primary font-medium">"Save Quiz"</span> when you're done. Unsaved changes are lost.</p>
               <p><strong>Delete a quiz:</strong> Click the trash icon next to the quiz in the folder view.</p>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="questions">
+          <section className="manual-section" id="questions">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <ListChecks className="h-5 w-5 text-primary" /> 6. Question Types
             </h2>
@@ -177,9 +170,9 @@ function ManualPage() {
               <p className="font-medium text-primary mb-1">💡 Points:</p>
               <p className="text-muted-foreground">Each question has its own point value (default: 10). Use the point input next to each question to adjust. Higher points = harder questions.</p>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="code-questions">
+          <section className="manual-section" id="code-questions">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Code className="h-5 w-5 text-primary" /> 7. Code Questions & Test Cases
             </h2>
@@ -193,9 +186,9 @@ function ManualPage() {
                 <li>The AI Assistant can generate code questions with language + test cases on request.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="bulk">
+          <section className="manual-section" id="bulk">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Plus className="h-5 w-5 text-primary" /> 8. Bulk Import Formats
             </h2>
@@ -296,9 +289,9 @@ mcq,"What does CPU stand for?",10,30,1,"Central Processing Unit|Computer Power U
                 Editing a course now updates lessons in place — learners keep their progress and never have to redo the course.
               </p>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="bulk-format">
+          <section className="manual-section" id="bulk-format">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Zap className="h-5 w-5 text-primary" /> 9. Bulk Import Format Reference
             </h2>
@@ -360,9 +353,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
               <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs">{`[{ "front": "CPU", "back": "Central Processing Unit" }]
 // or one per line:  CPU | Central Processing Unit`}</pre>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="ai">
+          <section className="manual-section" id="ai">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Bot className="h-5 w-5 text-primary" /> 10. AI Assistant
             </h2>
@@ -378,9 +371,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li><strong>Code questions:</strong> the assistant can add code questions with language + test cases directly into a quiz or evaluation.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="launching">
+          <section className="manual-section" id="launching">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Play className="h-5 w-5 text-primary" /> 11. Launching a Race
             </h2>
@@ -395,9 +388,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>When ready, click <span className="text-primary font-medium">"Start Race"</span>.</li>
               </ol>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="hosting">
+          <section className="manual-section" id="hosting">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Users className="h-5 w-5 text-primary" /> 12. Hosting a Live Race
             </h2>
@@ -416,9 +409,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <p>Display the launch screen on a projector so students can see the PIN and leaderboard. Control the pace by advancing questions when you're ready.</p>
               </div>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="tournament">
+          <section className="manual-section" id="tournament">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Trophy className="h-5 w-5 text-primary" /> 13. Tournament Mode (Rounds)
             </h2>
@@ -432,9 +425,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>The host can set a single global quiz duration in launch settings.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="evaluation">
+          <section className="manual-section" id="evaluation">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Trophy className="h-5 w-5 text-primary" /> 14. Evaluation / Assessment Mode
             </h2>
@@ -448,9 +441,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>Quizzes flagged as evaluations show an <span className="text-primary font-semibold">EVALUATION</span> badge in the folder view.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="leaderboard">
+          <section className="manual-section" id="leaderboard">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Trophy className="h-5 w-5 text-primary" /> 15. Leaderboard & Scoring
             </h2>
@@ -464,9 +457,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>The full leaderboard is shown after the race finishes</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="reports">
+          <section className="manual-section" id="reports">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <FileBarChart className="h-5 w-5 text-primary" /> 16. Performance Reports
             </h2>
@@ -485,9 +478,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>Updates in real time as answers come in — leave it open during the race.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="competitions">
+          <section className="manual-section" id="competitions">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Zap className="h-5 w-5 text-primary" /> 17. Scheduled Competitions
             </h2>
@@ -515,9 +508,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li><strong>Export to Excel:</strong> on any leaderboard, click <strong>Export to Excel</strong> to download rank, name, school, score, time, tests passed, strikes and status as a spreadsheet file.</li>
                 <li><strong>One attempt only:</strong> a learner who has already taken part only sees a summary of their past attempt, even if you later edit or reopen the competition.</li>
               </ul>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="criteria">
+          <section className="manual-section" id="criteria">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <FileBarChart className="h-5 w-5 text-primary" /> 18. Criteria & Rubrics
             </h2>
@@ -539,9 +532,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 to your subject.
               </p>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="anticheat">
+          <section className="manual-section" id="anticheat">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Shield className="h-5 w-5 text-primary" /> 19. Anti-Cheat System
             </h2>
@@ -561,9 +554,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
               </div>
               <p>As the setter, you can see flagged students on the leaderboard with the warning icon. Hover to see the number of tab switches.</p>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="fullscreen">
+          <section className="manual-section" id="fullscreen">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Maximize className="h-5 w-5 text-primary" /> 20. Fullscreen Security
             </h2>
@@ -578,9 +571,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>Page reloads and navigation away are detected and do <strong>not</strong> count as strikes.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="authjoin">
+          <section className="manual-section" id="authjoin">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Lock className="h-5 w-5 text-primary" /> 21. Sign-in Required to Join
             </h2>
@@ -596,9 +589,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>Anonymous joins are no longer possible — the "Sign in to Join" panel replaces the PIN form until they authenticate.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="flashcards">
+          <section className="manual-section" id="flashcards">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Layers className="h-5 w-5 text-primary" /> 22. Flashcards for Learners
             </h2>
@@ -612,9 +605,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>Ask the AI Assistant to draft flashcards from a topic and publish them for you.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="lessons">
+          <section className="manual-section" id="lessons">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <GraduationCap className="h-5 w-5 text-primary" /> 23. Interactive Lesson Courses
             </h2>
@@ -630,9 +623,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>Manage your courses on the dashboard: edit, publish/unpublish, preview, or delete.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="tutorial">
+          <section className="manual-section" id="tutorial">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <GraduationCap className="h-5 w-5 text-primary" /> 24. Learner Tutorial
             </h2>
@@ -646,9 +639,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 Learners can also skip any step; skipping still marks the tutorial as complete.
               </p>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="announcements">
+          <section className="manual-section" id="announcements">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Megaphone className="h-5 w-5 text-primary" /> 25. Announcements
             </h2>
@@ -664,9 +657,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>Toggle an announcement <em>Off</em> to stop delivery; toggle it back <em>On</em> to resurface it to anyone who hasn't already dismissed it.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="patrons">
+          <section className="manual-section" id="patrons">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Zap className="h-5 w-5 text-primary" /> 26. Patrons, Chat & Hub Access
             </h2>
@@ -679,9 +672,9 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li>Group owners, patrons and setters use the gear icon to rename, freeze, promote moderators or remove members.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
-          <GlowCard id="hub-admin">
+          <section className="manual-section" id="hub-admin">
             <h2 className="flex items-center gap-2 text-lg font-bold mb-3">
               <Palette className="h-5 w-5 text-primary" /> 27. Student Hub — moderation &amp; code space
             </h2>
@@ -702,7 +695,7 @@ mcq,"Capital of Uganda?",10,30,1,Kampala|Entebbe|Jinja,0`}</pre>
                 <li><strong>Control</strong> — only group managers can start or end a sprint, and only members of that group can see or enter it.</li>
               </ul>
             </div>
-          </GlowCard>
+          </section>
 
         </div>
       </main>

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { GlowCard } from "@/components/GlowCard";
@@ -11,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/join")({
+  head: () => pageMeta("Join a race", "Enter your CodeRace room PIN to join a live classroom quiz race."),
   component: JoinPage,
 });
 

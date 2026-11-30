@@ -1,3 +1,6 @@
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -20,6 +23,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 
 export const Route = createFileRoute("/announcements")({
+  head: () => pageMeta("Announcements", "Publish and manage CodeRace school and platform announcements."),
   component: AnnouncementsPage,
 });
 
@@ -129,9 +133,7 @@ function AnnouncementsPage() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -139,17 +141,8 @@ function AnnouncementsPage() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-3xl px-4 py-8">
-        <div className="mb-6 flex items-center gap-3">
-          <Link to="/dashboard">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
-          <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Megaphone className="h-6 w-6 text-primary" /> Announcements
-          </h1>
-        </div>
+      <main className="app-page app-page--reading">
+        <PageHeader title="Announcements" context="Platform notices" icon={Megaphone} />
 
         <GlowCard className="mb-6">
           <p className="text-sm text-muted-foreground">
@@ -233,7 +226,7 @@ function AnnouncementsPage() {
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                       a.is_active
-                        ? "bg-green-500/20 text-green-500"
+                        ? "bg-success/15 text-success"
                         : "bg-muted text-muted-foreground"
                     }`}
                   >

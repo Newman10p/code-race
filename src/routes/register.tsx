@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { GlowCard } from "@/components/GlowCard";
@@ -9,6 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/register")({
+  head: () => pageMeta("Create an account", "Create your CodeRace account to learn, collaborate and compete."),
   component: RegisterPage,
 });
 

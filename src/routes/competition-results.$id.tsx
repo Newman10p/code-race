@@ -86,50 +86,50 @@ function Results() {
 
   return (
     <HoneycombLayout><Navbar />
-      <div className="mx-auto max-w-4xl space-y-4 p-4">
+      <div className="app-page space-y-5">
         <Link to={watcher ? "/competitions/live" : "/competitions"} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back</Link>
-        <GlowCard className="p-5">
+        <section className="border-b border-border pb-6">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h1 className="flex items-center gap-2 text-2xl font-bold"><Trophy className="h-6 w-6 text-primary" />{comp?.title || "Results"}</h1>
-            {live && <span className="flex items-center gap-1 rounded-full bg-primary/20 px-3 py-1 text-xs font-semibold text-primary"><span className="h-2 w-2 animate-pulse rounded-full bg-primary" />Live — updates every 10s</span>}
+            {live && <span className="flex items-center gap-1 rounded-full bg-success/15 px-3 py-1 text-xs font-semibold text-success"><span className="h-2 w-2 animate-pulse rounded-full bg-success" />Live — updates every 10s</span>}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {watcher && `${shown.length} entered · ${shown.length - done.length} still answering · `}{done.length} finished · average {avg} pts
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {orgIds.length > 0 && (
-              <select value={org} onChange={(e) => setOrg(e.target.value)} className="rounded-md border border-border bg-background px-2 py-1 text-sm">
+              <select aria-label="Filter results by school" value={org} onChange={(e) => setOrg(e.target.value)} className="rounded-md border border-border bg-background px-2 py-1 text-sm">
                 <option value="all">All schools</option>
                 {orgIds.map((o) => <option key={o} value={o}>{orgs[o]}</option>)}
               </select>
             )}
             {watcher && shown.length > 0 && <Button size="sm" variant="outline" onClick={exportCsv}><Download className="mr-1 h-4 w-4" />Export to Excel</Button>}
           </div>
-        </GlowCard>
-        <GlowCard className="p-4">
+        </section>
+        <section className="py-2">
           {shown.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No results available yet.</p> : (
             <div className="space-y-2">
               {shown.map((r) => {
                 const rank = ranked.indexOf(r) + 1;
                 return (
-                  <div key={r.id} className={`flex items-center justify-between rounded-lg border px-4 py-3 transition-all ${r.user_id === user?.id ? "border-primary/60 bg-primary/10" : "border-border bg-card"}`}>
-                    <div className="flex items-center gap-3">
+                  <div key={r.id} className={`flex items-center justify-between gap-4 rounded-lg border px-4 py-4 transition-all ${r.user_id === user?.id ? "border-primary/60 bg-primary/10" : "border-border bg-card"}`}>
+                    <div className="flex min-w-0 items-center gap-3">
                       <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${rank === 1 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                         {rank === 1 ? <Crown className="h-4 w-4" /> : rank}
                       </span>
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-semibold">{r.display_name}{r.user_id === user?.id ? " (You)" : ""}</p>
                         <p className="text-xs text-muted-foreground">{r.organization_id ? orgs[r.organization_id] || "School" : "Independent"} · {fmt(r.time_spent_seconds)} · {r.test_cases_passed} tests passed
                           {watcher && ` · ${r.strikes_count} strikes · ${status(r)}`}</p>
                       </div>
                     </div>
-                    <span className="font-mono text-lg font-bold text-primary">{Number(r.total_score)}</span>
+                    <span className="shrink-0 font-mono text-lg font-semibold tabular-nums text-primary">{Number(r.total_score)}</span>
                   </div>
                 );
               })}
             </div>
           )}
-        </GlowCard>
+        </section>
       </div>
     </HoneycombLayout>
   );

@@ -1,7 +1,11 @@
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
 import { ChatSurface } from "@/components/chat/ChatSurface";
+import { MessageDate } from "@/components/chat/MessageDate";
+import { PageHeader } from "@/components/PageHeader";
+import { Button } from "@/components/ui/button";
 import { ChatBubble } from "@/components/chat/ChatBubble";
 import { ChatAppearanceButton } from "@/components/chat/ChatAppearanceButton";
 import { useChatAppearance } from "@/hooks/useChatAppearance";
@@ -111,9 +115,7 @@ function ChatPage() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -121,16 +123,13 @@ function ChatPage() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <main className="app-page app-page--reading">
         <Link to={isSetter ? "/dashboard" : "/organisation"} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="mb-1 flex items-center gap-2 text-3xl font-bold tracking-tight">
-          <MessageSquare className="h-7 w-7 text-primary" /> Patron <span className="text-primary">Chat</span>
-        </h1>
-        <p className="mb-6 text-muted-foreground">A shared room for setters and school patrons.</p>
+        <PageHeader title="Staff chat" context="Setters & school patrons" icon={MessageSquare} />
 
-        <ChatSurface prefs={prefs} className="min-h-[62vh]">
+        <ChatSurface prefs={prefs} className="staff-chat-stage">
           <header className="chat-header">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold chat-strong">Setters &amp; patrons</p>
@@ -139,20 +138,22 @@ function ChatPage() {
             <ChatAppearanceButton prefs={prefs} onChange={update} onUploadWallpaper={uploadWallpaper} onRemoveWallpaper={removeWallpaper} />
           </header>
 
-          <div className="chat-scroll">
+          <div className="chat-scroll" role="log" aria-label="Staff messages" aria-live="polite">
             {messages.length === 0 && (
               <p className="py-10 text-center text-sm chat-dim">No messages yet. Say hello.</p>
             )}
-            {messages.map((m) => (
+            {messages.map((m, index) => (
+              <div key={m.id}><MessageDate at={m.created_at} {...(messages[index - 1] ? { previous: messages[index - 1]?.created_at } : {})} />
               <ChatBubble
                 key={m.id}
                 mine={m.sender_id === user?.id}
+                grouped={messages[index - 1]?.sender_id === m.sender_id && new Date(m.created_at).getTime() - new Date(messages[index - 1]?.created_at || "").getTime() < 120000}
                 name={m.sender_name}
                 meta={<span className="chat-chip">{m.sender_role}</span>}
                 time={new Date(m.created_at).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
               >
                 <span className="whitespace-pre-wrap">{m.body}</span>
-              </ChatBubble>
+              </ChatBubble></div>
             ))}
             <div ref={bottomRef} />
           </div>
@@ -169,9 +170,9 @@ function ChatPage() {
                 className="chat-input min-h-[56px]"
                 aria-label="Message"
               />
-              <button type="button" onClick={send} disabled={sending || !body.trim()} aria-label="Send message" className="chat-send">
+              <Button variant="ghost" type="button" onClick={send} disabled={sending || !body.trim()} aria-label="Send message" className="chat-send">
                 <Send className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
           </div>
         </ChatSurface>

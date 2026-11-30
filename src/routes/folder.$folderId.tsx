@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -93,9 +94,7 @@ function FolderView() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -103,7 +102,7 @@ function FolderView() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8">
+      <main className="app-page">
         <div className="mb-6 flex items-center gap-3">
           <Link to="/dashboard">
             <Button variant="ghost" size="icon">

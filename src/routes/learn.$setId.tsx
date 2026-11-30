@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -9,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/learn/$setId")({
+  head: () => pageMeta("Study flashcards", "Review ICT concepts with CodeRace flashcard sets."),
   component: StudySet,
 });
 
@@ -64,9 +67,7 @@ function StudySet() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -76,7 +77,7 @@ function StudySet() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <main className="app-page app-page--reading">
         <Link
           to="/learn"
           className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"

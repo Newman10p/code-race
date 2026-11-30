@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -12,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/launch")({
+  head: () => pageMeta("Race host console", "Host CodeRace practice races and monitor live classroom results."),
   validateSearch: (search: Record<string, unknown>) => ({
     sessionId: (search.sessionId as string) || "",
   }),

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +12,7 @@ import { toast } from "sonner";
 import { Share2 } from "lucide-react";
 
 export const Route = createFileRoute("/collab/code")({
+  head: () => pageMeta("Code Space", "Edit coding projects and share snippets with your CodeRace groups."),
   component: CodeSpace,
 });
 

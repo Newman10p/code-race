@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -123,9 +125,7 @@ function Dashboard() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -135,47 +135,8 @@ function Dashboard() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8">
-        <div className="mb-10 flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">
-              <span className="text-primary">Setter</span> Dashboard
-            </h1>
-            <p className="mt-1 text-muted-foreground">
-              Manage your folders, quizzes, and launch live races.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link to="/settings">
-              <Button variant="neon-outline" size="sm">
-                <SettingsIcon className="h-4 w-4" />
-                Settings
-              </Button>
-            </Link>
-            <Link to="/manual">
-              <Button variant="neon-outline" size="sm">
-                <HelpCircle className="h-4 w-4" />
-                Manual
-              </Button>
-            </Link>
-            <Link to="/criteria">
-              <Button variant="neon-outline" size="sm">
-                <Gauge className="h-4 w-4" />
-                Criteria
-              </Button>
-            </Link>
-            <Link to="/lessons/create" search={{ courseId: "" }}>
-              <Button variant="neon" size="sm">
-                <GraduationCap className="h-4 w-4" />
-                New Lesson Course
-              </Button>
-            </Link>
-            <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut className="h-4 w-4" />
-              Sign Out
-            </Button>
-          </div>
-        </div>
+      <main className="app-page">
+        <PageHeader title="Setter workspace" context="Curriculum" icon={FolderOpen} actions={<><Button asChild variant="outline"><Link to="/criteria"><Gauge />Criteria</Link></Button><Button asChild variant="neon"><Link to="/lessons/create" search={{ courseId: "" }}><Plus />New course</Link></Button></>} />
 
         <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <GlowCard>
@@ -184,7 +145,7 @@ function Dashboard() {
                 <FolderOpen className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{folders.length}</p>
+                <p className="font-mono text-2xl font-semibold tabular-nums">{folders.length}</p>
                 <p className="text-xs text-muted-foreground">Folders</p>
               </div>
             </div>
@@ -195,7 +156,7 @@ function Dashboard() {
                 <BookOpen className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{folders.reduce((a, f) => a + f.quizCount, 0)}</p>
+                <p className="font-mono text-2xl font-semibold tabular-nums">{folders.reduce((a, f) => a + f.quizCount, 0)}</p>
                 <p className="text-xs text-muted-foreground">Total Quizzes</p>
               </div>
             </div>
@@ -206,14 +167,14 @@ function Dashboard() {
                 <Trophy className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{folders.reduce((a, f) => a + f.totalPoints, 0).toLocaleString()}</p>
+                <p className="font-mono text-2xl font-semibold tabular-nums">{folders.reduce((a, f) => a + f.totalPoints, 0).toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">Total Points</p>
               </div>
             </div>
           </GlowCard>
         </div>
 
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">Your Folders</h2>
           <Button variant="neon" size="sm" onClick={() => setShowNewFolder(true)}>
             <Plus className="h-4 w-4" />
@@ -223,7 +184,7 @@ function Dashboard() {
 
         {showNewFolder && (
           <GlowCard className="mb-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Input
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
@@ -248,7 +209,7 @@ function Dashboard() {
             {folders.map((folder) => (
               <div key={folder.id} className="group relative">
                 <Link to="/folder/$folderId" params={{ folderId: folder.id }}>
-                  <GlowCard className="transition-transform hover:scale-[1.02]">
+                  <GlowCard className="resource-card transition-colors hover:border-primary/40">
                     <div className="mb-4 flex items-center gap-3">
                       <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-colors group-hover:bg-primary/20">
                         <FolderOpen className="h-6 w-6 text-primary" />
@@ -263,22 +224,22 @@ function Dashboard() {
                         <Zap className="h-3 w-3 text-primary" />
                         {folder.totalPoints} pts
                       </div>
-                      <span className="text-xs text-primary font-medium opacity-0 transition-opacity group-hover:opacity-100">Open →</span>
+                      <span className="text-xs text-primary font-medium">Open →</span>
                     </div>
                   </GlowCard>
                 </Link>
-                <button
+                <Button variant="ghost" size="icon" aria-label={`Delete ${folder.name}`}
                   onClick={(e) => { e.preventDefault(); deleteFolder(folder.id); }}
-                  className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-destructive/20 text-destructive"
+                  className="absolute top-3 right-3 opacity-100 transition-opacity hover:bg-destructive/20 text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             ))}
           </div>
         )}
 
-        <div className="mt-10 mb-4 flex items-center justify-between">
+        <div className="mt-10 mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-xl font-semibold">
             <GraduationCap className="h-5 w-5 text-primary" /> Lesson Courses
           </h2>
@@ -298,7 +259,7 @@ function Dashboard() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((c) => (
               <div key={c.id} className="group relative">
-                <GlowCard className="transition-transform hover:scale-[1.02]">
+                <GlowCard className="resource-card transition-colors hover:border-primary/40">
                   {c.cover_image_url ? (
                     <img src={c.cover_image_url} alt="" className="mb-3 h-24 w-full rounded-lg object-cover" />
                   ) : (
@@ -308,7 +269,7 @@ function Dashboard() {
                   )}
                   <div className="mb-1 flex items-center gap-2">
                     <h3 className="flex-1 truncate font-semibold">{c.title}</h3>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${c.is_public ? "bg-green-500/20 text-green-500" : "bg-muted text-muted-foreground"}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${c.is_public ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
                       {c.is_public ? "Public" : "Draft"}
                     </span>
                   </div>

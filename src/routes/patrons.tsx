@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -158,9 +160,7 @@ function PatronsPage() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -170,16 +170,11 @@ function PatronsPage() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="app-page">
         <Link to="/dashboard" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="mb-1 flex items-center gap-2 text-3xl font-bold tracking-tight">
-          <Building2 className="h-7 w-7 text-primary" /> School <span className="text-primary">Patrons</span>
-        </h1>
-        <p className="mb-8 text-muted-foreground">
-          Invite a patron by email. They get a notification in-app and become patron once they accept.
-        </p>
+        <PageHeader title="School patrons" context="Schools & curriculum access" icon={Building2} />
 
         <div className="grid gap-6 lg:grid-cols-2">
           <GlowCard>

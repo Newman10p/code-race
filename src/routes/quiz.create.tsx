@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -15,6 +16,7 @@ import type { TestCase } from "@/lib/code-runners";
 import { parseQuizBulk } from "@/lib/bulk-import";
 
 export const Route = createFileRoute("/quiz/create")({
+  head: () => pageMeta("Quiz editor", "Create and edit CodeRace coding and knowledge quizzes."),
   validateSearch: (search: Record<string, unknown>) => ({
     folderId: (search.folderId as string) || "",
     quizId: (search.quizId as string) || "",
@@ -319,7 +321,7 @@ function QuizCreator() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="app-page app-page--reading">
         <div className="mb-6 flex items-center gap-3">
           <Link to="/folder/$folderId" params={{ folderId }}>
             <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>
@@ -498,7 +500,7 @@ function QuizCreator() {
               />
             </div>
             {bulkWarnings.length > 0 && (
-              <ul className="mt-3 list-inside list-disc rounded-lg border border-yellow-500/40 bg-yellow-500/5 p-3 text-xs text-yellow-500">
+              <ul className="mt-3 list-inside list-disc rounded-lg border border-yellow-500/40 bg-yellow-500/5 p-3 text-xs text-warning">
                 {bulkWarnings.map((w, i) => <li key={i}>{w}</li>)}
               </ul>
             )}

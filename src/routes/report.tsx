@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -16,6 +18,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/report")({
+  head: () => pageMeta("Race performance report", "Review CodeRace classroom results and export race performance reports."),
   validateSearch: (search: Record<string, unknown>) => ({
     sessionId: (search.sessionId as string) || "",
   }),
@@ -178,9 +181,7 @@ function ReportPage() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -188,7 +189,7 @@ function ReportPage() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="app-page">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link to="/launch" search={{ sessionId }}>

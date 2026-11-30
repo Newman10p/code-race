@@ -23,6 +23,7 @@ export function ChatBubble({
   footer,
   reply,
   wide,
+  grouped,
 }: {
   mine: boolean;
   name?: string | null;
@@ -33,9 +34,10 @@ export function ChatBubble({
   footer?: ReactNode;
   reply?: ReactNode;
   wide?: boolean;
+  grouped?: boolean;
 }) {
   return (
-    <div className={cn("chat-row group", mine && "chat-row--mine")}>
+    <div className={cn("chat-row group", mine && "chat-row--mine", grouped && "chat-row--grouped")}>
       <ChatAvatar name={name} mine={mine} />
       <div className={cn("chat-col", wide && "chat-col--wide")}>
         <div className="chat-meta">

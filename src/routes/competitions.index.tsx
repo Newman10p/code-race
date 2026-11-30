@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
@@ -5,7 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { GlowCard } from "@/components/GlowCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Trophy, Clock } from "lucide-react";
+import { Trophy, Clock, ArrowUpRight } from "lucide-react";
 
 export const Route = createFileRoute("/competitions/")({
   head: () => ({
@@ -47,29 +48,30 @@ function CompetitionsList() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <div className="mx-auto max-w-4xl space-y-4 p-4">
-        <h1 className="flex items-center gap-2 text-2xl font-bold"><Trophy className="h-6 w-6 text-primary" />Competitions</h1>
+      <div className="app-page space-y-5">
+        <PageHeader title="Competitions" context="Championships" icon={Trophy} />
         {list.length === 0 && <p className="text-muted-foreground">No competitions announced yet.</p>}
-        {list.map((c) => {
+        <div className="grid gap-5 xl:grid-cols-2">{list.map((c) => {
           const p = phaseOf(c);
           const done = mine[c.id]?.submitted_at;
           return (
             <Link key={c.id} to={p === "ended" || done ? "/competition-results/$id" : "/competitions/$id"} params={{ id: c.id }}>
-              <GlowCard className="mb-3 p-4 transition hover:border-primary/60">
-                <div className="flex items-center justify-between gap-2">
+              <GlowCard className="resource-card h-full p-5 hover:border-primary/40">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-semibold">{c.title}</h2>
                   {done && <span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs text-primary">Completed · {Number(mine[c.id].total_score)} pts</span>}
-                  <span className={`rounded-full px-2 py-0.5 text-xs ${p === "live" ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-xs ${p === "live" ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
                     {p === "live" ? "Live now" : p === "upcoming" ? "Upcoming" : "Ended"}
                   </span>
                 </div>
                 {c.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.description}</p>}
-                <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />
+                <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground"><Clock className="h-3 w-3" />
                   {new Date(c.starts_at).toLocaleString()} – {new Date(c.ends_at).toLocaleString()}</p>
+                <span className="mt-auto flex items-center justify-between border-t border-border pt-4 text-xs text-primary">{p === "ended" || done ? "View results" : p === "live" ? "Enter competition" : "View competition"}<ArrowUpRight className="h-4 w-4" /></span>
               </GlowCard>
             </Link>
           );
-        })}
+        })}</div>
       </div>
     </HoneycombLayout>
   );

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { GlowCard } from "@/components/GlowCard";
@@ -10,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
+  head: () => pageMeta("Sign in", "Sign in to your CodeRace learning, school and competition workspace."),
   component: LoginPage,
 });
 

@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -202,9 +204,7 @@ function OrganisationPage() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -212,14 +212,11 @@ function OrganisationPage() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="app-page">
         <Link to="/learn" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="mb-1 flex items-center gap-2 text-3xl font-bold tracking-tight">
-          <Building2 className="h-7 w-7 text-primary" /> My <span className="text-primary">Organisation</span>
-        </h1>
-        <p className="mb-8 text-muted-foreground">Register learners, track performance and use curriculum shared by your setter.</p>
+        <PageHeader title="My school" context="Learners & shared curriculum" icon={Building2} />
 
         {invites.length > 0 && (
           <GlowCard className="mb-6 border-primary">

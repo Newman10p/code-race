@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
@@ -35,19 +36,18 @@ function LiveBoards() {
 
   return (
     <HoneycombLayout><Navbar />
-      <div className="mx-auto max-w-4xl space-y-4 p-4">
-        <h1 className="flex items-center gap-2 text-2xl font-bold"><Radio className="h-6 w-6 text-primary" />Live leaderboards</h1>
-        <p className="text-sm text-muted-foreground">Open any competition to follow its standings live and export the results.</p>
+      <div className="app-page space-y-5">
+        <PageHeader title="Live leaderboards" context="Competition standings" icon={Radio} />
         {sorted.length === 0 && <p className="text-muted-foreground">No competitions yet.</p>}
-        {sorted.map((c) => {
+        <div className="grid gap-5 xl:grid-cols-2">{sorted.map((c) => {
           const p = phaseOf(c);
           return (
             <Link key={c.id} to="/competition-results/$id" params={{ id: c.id }}>
-              <GlowCard className="mb-3 p-4 transition hover:border-primary/60">
-                <div className="flex items-center justify-between gap-2">
+              <GlowCard className="resource-card h-full p-5 hover:border-primary/40">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="flex items-center gap-2 font-semibold"><Trophy className="h-4 w-4 text-primary" />{c.title}</h2>
-                  <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${p === "live" ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"}`}>
-                    {p === "live" && <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />}
+                  <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${p === "live" ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
+                    {p === "live" && <span className="h-2 w-2 animate-pulse rounded-full bg-success" />}
                     {p === "live" ? "Live now" : p === "upcoming" ? "Upcoming" : "Ended"}
                   </span>
                 </div>
@@ -56,7 +56,7 @@ function LiveBoards() {
               </GlowCard>
             </Link>
           );
-        })}
+        })}</div>
       </div>
     </HoneycombLayout>
   );

@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { initials } from "@/lib/chat-theme";
 import { cn } from "@/lib/utils";
-import { Search, Users, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Search, Users, Lock, Plus } from "lucide-react";
 
 type Item = { key: string; kind: "group" | "dm"; name: string; id: string; at: string };
 
@@ -39,8 +40,9 @@ export function HubSidebar({ className }: { className?: string }) {
   const shown = items.filter((i) => (filter === "all" || i.kind === filter) && i.name.toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <aside className={cn("flex min-h-0 flex-col rounded-2xl border hub-border hub-surface", className)}>
-      <div className="space-y-3 border-b hub-border p-3">
+    <aside className={cn("flex min-h-0 flex-col border hub-border hub-surface", className)}>
+      <div className="space-y-3 border-b hub-border p-4">
+        <div className="flex items-center justify-between"><h2 className="text-base font-semibold">Conversations</h2><Button variant="ghost" size="icon" asChild title="Find a group"><Link to="/collab/groups" aria-label="Find a group"><Plus /></Link></Button></div>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 hub-text-dim" aria-hidden />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats…" aria-label="Search chats"
@@ -48,10 +50,10 @@ export function HubSidebar({ className }: { className?: string }) {
         </div>
         <div className="flex gap-2">
           {(["all", "group", "dm"] as const).map((f) => (
-            <button key={f} type="button" onClick={() => setFilter(f)}
+            <Button key={f} variant="ghost" size="sm" type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
               className={cn("rounded-full px-3 py-1 text-xs font-medium", filter === f ? "hub-tab-active" : "hub-text-dim hover:text-primary")}>
               {f === "all" ? "All" : f === "group" ? "Groups" : "Direct"}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -61,8 +63,8 @@ export function HubSidebar({ className }: { className?: string }) {
           const active = i.kind === "group" ? pathname === `/collab/g/${i.id}` : pathname.startsWith("/collab/direct") && activeUser === i.id;
           const inner = (
             <>
-              <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold text-primary-foreground",
-                i.kind === "group" ? "bg-gradient-to-br from-primary to-emerald-500" : "bg-gradient-to-br from-amber-500 to-primary",
+              <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-semibold",
+                i.kind === "group" ? "bg-primary/15 text-primary" : "bg-warning/15 text-warning",
                 active && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>{initials(i.name)}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold hub-text">{i.name}</span>
@@ -74,7 +76,7 @@ export function HubSidebar({ className }: { className?: string }) {
               <time className="shrink-0 text-[10px] hub-text-dim">{new Date(i.at).toLocaleDateString([], { month: "short", day: "numeric" })}</time>
             </>
           );
-          const cls = cn("flex items-center gap-3 rounded-xl p-2 transition-colors", active ? "bg-primary/15" : "hover:bg-primary/5");
+          const cls = cn("flex items-center gap-3 rounded-lg p-3 transition-colors", active ? "bg-primary/15" : "hover:bg-primary/5");
           return (
             <li key={i.key}>
               {i.kind === "group"

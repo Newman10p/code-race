@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Copy, Check, Maximize2, Minimize2, Download } from "lucide-react";
 
@@ -61,29 +62,29 @@ export function CodeBlock({
           {filename && <span className="truncate font-mono text-xs hub-text-dim">{filename}</span>}
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={copy} aria-label="Copy code" className="rounded p-1.5 hub-text-dim hover:bg-white/10 hover:text-white">
+          <Button variant="ghost" onClick={copy} aria-label="Copy code" className="rounded p-1.5 hub-text-dim hover:bg-muted hover:text-foreground">
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          </button>
-          <button onClick={() => setExpanded((v) => !v)} aria-label={expanded ? "Collapse code" : "Expand code"} className="rounded p-1.5 hub-text-dim hover:bg-white/10 hover:text-white">
+          </Button>
+          <Button variant="ghost" onClick={() => setExpanded((v) => !v)} aria-label={expanded ? "Collapse code" : "Expand code"} className="rounded p-1.5 hub-text-dim hover:bg-muted hover:text-foreground">
             {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-          </button>
-          <button onClick={download} aria-label="Download code" className="rounded p-1.5 hub-text-dim hover:bg-white/10 hover:text-white">
+          </Button>
+          <Button variant="ghost" onClick={download} aria-label="Download code" className="rounded p-1.5 hub-text-dim hover:bg-muted hover:text-foreground">
             <Download className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         </div>
       </div>
-      <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-white">
+      <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-foreground">
         {shown.map((l, i) => (
           <div key={i} className="flex">
-            {expanded && <span className="mr-3 w-8 shrink-0 select-none text-right hub-text-dim">{i + 1}</span>}
+            {<span className="mr-3 w-8 shrink-0 select-none text-right hub-text-dim">{i + 1}</span>}
             <span className="whitespace-pre">{l || " "}</span>
           </div>
         ))}
       </pre>
       {collapsed && (
-        <button onClick={() => setExpanded(true)} className="w-full border-t hub-border py-1.5 text-xs text-primary hover:bg-white/5">
+        <Button variant="ghost" onClick={() => setExpanded(true)} className="w-full border-t hub-border py-1.5 text-xs text-primary hover:bg-muted">
           Show {lines.length - 14} more lines
-        </button>
+        </Button>
       )}
     </div>
   );

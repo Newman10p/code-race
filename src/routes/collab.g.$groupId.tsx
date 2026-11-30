@@ -4,9 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { myDisplayName, REPORT_CATEGORIES } from "@/lib/collab";
 import { useUserRole } from "@/hooks/useUserRole";
-import { Settings2, ShieldCheck } from "lucide-react";
+import { Settings2, ShieldCheck, Info } from "lucide-react";
 import { CodeBlock, detectLanguage } from "@/components/collab/CodeBlock";
 import { ChatSurface } from "@/components/chat/ChatSurface";
+import { MessageDate } from "@/components/chat/MessageDate";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { ChatBubble } from "@/components/chat/ChatBubble";
 import { ChatAppearanceButton } from "@/components/chat/ChatAppearanceButton";
 import { useChatAppearance } from "@/hooks/useChatAppearance";
@@ -77,6 +79,7 @@ function GroupChat() {
   const isManager = isStaff || role === "owner" || role === "patron";
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [controlsOpen, setControlsOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
   const [editName, setEditName] = useState("");
   const [editDesc, setEditDesc] = useState("");
 
@@ -229,18 +232,25 @@ function GroupChat() {
   const pinned = messages.filter((m) => m.is_pinned && !m.deleted_at);
   const frozen = group.status === "frozen";
 
+  const groupInfo = (<div className="space-y-6">
+        <div><h3 className="text-base font-semibold">{group.name}</h3>{group.description && <p className="mt-2 text-sm text-muted-foreground">{group.description}</p>}</div>
+        <section><h3 className="mb-3 text-sm font-semibold">Members · {members.length}</h3><ul className="space-y-3">{members.map((m) => <li key={m.user_id} className="min-w-0"><p className="break-words text-sm font-medium">{m.display_name || "Student"}</p><p className="text-xs text-primary">{labels[m.user_id] || (m.role !== "member" ? m.role : "Learner")}</p></li>)}</ul></section>
+        {pinned.length > 0 && <section><h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><Pin className="h-4 w-4" />Pinned messages</h3><div className="space-y-3">{pinned.map((m) => <div key={m.id} className="border-l-2 border-primary/40 pl-3"><p className="text-xs font-medium">{m.sender_name}</p><p className="mt-1 line-clamp-4 text-xs text-muted-foreground">{m.body}</p></div>)}</div></section>}
+      </div>);
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
-      <ChatSurface prefs={prefs} className="min-h-[60vh]">
+    <div className="hub-room hub-room--group">
+      <ChatSurface prefs={prefs} className="chat-stage">
         <header className="chat-header">
-          <Link to="/collab/groups" aria-label="Back to groups" className="chat-icon-btn">
+          <Link to="/collab/groups" aria-label="Back to groups" className="chat-icon-btn hub-back">
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-semibold chat-strong">{group.name}</h2>
             <p className="truncate text-xs chat-dim">{members.length} members{frozen ? " · messaging restricted" : ""}</p>
           </div>
-          {isManager && (<button className="chat-icon-btn" aria-label="Group controls" onClick={() => { setEditName(group.name); setEditDesc(group.description || ""); setControlsOpen(true); }}><Settings2 className="h-4 w-4" /></button>)}
+          <Button variant="ghost" size="icon" className="chat-icon-btn hub-info-trigger" aria-label="Group information" title="Group information" onClick={() => setInfoOpen(true)}><Info className="h-4 w-4" /></Button>
+          {isManager && (<Button variant="ghost" size="icon" className="chat-icon-btn" aria-label="Group controls" onClick={() => { setEditName(group.name); setEditDesc(group.description || ""); setControlsOpen(true); }}><Settings2 className="h-4 w-4" /></Button>)}
           <ChatAppearanceButton prefs={prefs} onChange={update} onUploadWallpaper={uploadWallpaper} onRemoveWallpaper={removeWallpaper} />
         </header>
 
@@ -255,9 +265,9 @@ function GroupChat() {
           </div>
         )}
 
-        <div className="chat-scroll">
+        <div className="chat-scroll" role="log" aria-label="Group messages" aria-live="polite">
           {messages.length === 0 && <p className="py-10 text-center text-sm chat-dim">No messages yet — start the conversation.</p>}
-          {messages.map((m) => {
+          {messages.map((m, index) => {
             const mine = m.sender_id === user?.id;
             const parent = m.reply_to_id ? messages.find((x) => x.id === m.reply_to_id) : null;
             const mrx = reactions.filter((r) => r.message_id === m.id);
@@ -265,9 +275,11 @@ function GroupChat() {
               return <p key={m.id} className="text-xs italic chat-dim">Message removed.</p>;
             }
             return (
+              <div key={m.id}><MessageDate at={m.created_at} {...(messages[index - 1] ? { previous: messages[index - 1]?.created_at } : {})} />
               <ChatBubble
                 key={m.id}
                 mine={mine}
+                grouped={messages[index - 1]?.sender_id === m.sender_id && new Date(m.created_at).getTime() - new Date(messages[index - 1]?.created_at || "").getTime() < 120000}
                 name={m.sender_name}
                 wide={m.kind === "code"}
                 time={new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
@@ -275,10 +287,10 @@ function GroupChat() {
                 reply={parent ? <span className="chat-reply">{parent.sender_name}: {parent.body.slice(0, 80)}</span> : null}
                 actions={
                   <>
-                    <button onClick={() => setReplyTo(m)} aria-label="Reply"><CornerUpLeft className="h-3.5 w-3.5" /></button>
-                    {isMod && <button onClick={() => togglePin(m)} aria-label="Pin message"><Pin className="h-3.5 w-3.5" /></button>}
-                    {(mine || isMod) && <button onClick={() => remove(m)} aria-label="Delete message"><Trash2 className="h-3.5 w-3.5" /></button>}
-                    {!mine && <button onClick={() => setReportOn(m)} aria-label="Report message"><Flag className="h-3.5 w-3.5" /></button>}
+                    <Button variant="ghost" onClick={() => setReplyTo(m)} aria-label="Reply"><CornerUpLeft className="h-3.5 w-3.5" /></Button>
+                    {isMod && <Button variant="ghost" onClick={() => togglePin(m)} aria-label="Pin message"><Pin className="h-3.5 w-3.5" /></Button>}
+                    {(mine || isMod) && <Button variant="ghost" onClick={() => remove(m)} aria-label="Delete message"><Trash2 className="h-3.5 w-3.5" /></Button>}
+                    {!mine && <Button variant="ghost" onClick={() => setReportOn(m)} aria-label="Report message"><Flag className="h-3.5 w-3.5" /></Button>}
                   </>
                 }
                 footer={
@@ -288,14 +300,14 @@ function GroupChat() {
                       if (!count) return null;
                       const active = mrx.some((r) => r.emoji === e && r.user_id === user?.id);
                       return (
-                        <button key={e} onClick={() => react(m.id, e)} aria-label={`React ${e}`} className={`chat-chip${active ? " chat-chip--on" : ""}`}>
+                        <Button variant="ghost" key={e} onClick={() => react(m.id, e)} aria-label={`React ${e}`} className={`chat-chip${active ? " chat-chip--on" : ""}`}>
                           {e} {count}
-                        </button>
+                        </Button>
                       );
                     })}
                     <span className="flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
                       {EMOJI.map((e) => (
-                        <button key={e} onClick={() => react(m.id, e)} aria-label={`Add reaction ${e}`} className="rounded px-1 text-xs">{e}</button>
+                        <Button variant="ghost" key={e} onClick={() => react(m.id, e)} aria-label={`Add reaction ${e}`} className="rounded px-1 text-xs">{e}</Button>
                       ))}
                     </span>
                   </>
@@ -306,7 +318,7 @@ function GroupChat() {
                 ) : (
                   <span className="whitespace-pre-wrap">{m.body}</span>
                 )}
-              </ChatBubble>
+              </ChatBubble></div>
             );
           })}
           <div ref={bottomRef} />
@@ -316,7 +328,7 @@ function GroupChat() {
           {replyTo && (
             <div className="mb-2 flex items-center justify-between rounded-lg border px-2 py-1 text-xs chat-dim" style={{ borderColor: "var(--chat-border)" }}>
               <span className="truncate">Replying to {replyTo.sender_name}</span>
-              <button onClick={() => setReplyTo(null)} aria-label="Cancel reply"><X className="h-3 w-3" /></button>
+              <Button variant="ghost" onClick={() => setReplyTo(null)} aria-label="Cancel reply"><X className="h-3 w-3" /></Button>
             </div>
           )}
           {codeMode && (
@@ -329,7 +341,7 @@ function GroupChat() {
             />
           )}
           <div className="flex items-end gap-2">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => setCodeMode((v) => !v)}
               aria-pressed={codeMode}
@@ -337,7 +349,7 @@ function GroupChat() {
               className={`chat-icon-btn${codeMode ? " chat-icon-btn--on" : ""}`}
             >
               <Code2 className="h-4 w-4" />
-            </button>
+            </Button>
             <textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
@@ -352,7 +364,7 @@ function GroupChat() {
               className={`chat-input ${codeMode ? "min-h-[120px] font-mono text-xs" : "min-h-[52px]"}`}
               aria-label="Message"
             />
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={send}
               disabled={sending || !body.trim() || (frozen && !isMod)}
@@ -360,22 +372,13 @@ function GroupChat() {
               className="chat-send"
             >
               <Send className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         </div>
       </ChatSurface>
 
-      <aside className="h-fit rounded-xl border hub-border hub-surface p-4">
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold hub-text"><Smile className="h-4 w-4 text-primary" aria-hidden /> Members</h3>
-        <ul className="space-y-2">
-          {members.map((m) => (
-            <li key={m.user_id} className="flex items-center justify-between gap-2 text-sm">
-              <span className="truncate hub-text">{m.display_name || "Student"}</span>
-              <span className="shrink-0 text-[10px] uppercase text-primary">{labels[m.user_id] || (m.role !== "member" ? m.role : "")}</span>
-            </li>
-          ))}
-        </ul>
-      </aside>
+      <aside className="hub-context" aria-label="Group information">{groupInfo}</aside>
+      <Sheet open={infoOpen} onOpenChange={setInfoOpen}><SheetContent className="overflow-y-auto bg-surface"><SheetHeader className="mb-6"><SheetTitle>Group information</SheetTitle><SheetDescription>{members.length} members</SheetDescription></SheetHeader>{groupInfo}</SheetContent></Sheet>
 
       <Dialog open={controlsOpen} onOpenChange={setControlsOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">

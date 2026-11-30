@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { GlowCard } from "@/components/GlowCard";
@@ -13,6 +14,7 @@ import { CodeRunner } from "@/components/code/CodeRunner";
 import type { TestResult, TestCase } from "@/lib/code-runners";
 
 export const Route = createFileRoute("/race")({
+  head: () => pageMeta("Live quiz race", "Answer CodeRace race questions and follow your competition progress."),
   validateSearch: (search: Record<string, unknown>) => ({
     sessionId: (search.sessionId as string) || "",
     participantId: (search.participantId as string) || "",

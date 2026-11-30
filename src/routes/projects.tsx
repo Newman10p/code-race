@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
@@ -40,10 +41,8 @@ function ProjectsPage() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <div className="mx-auto max-w-4xl space-y-4 p-4">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <FileText className="h-6 w-6 text-primary" />{reviewer ? "Learner project submissions" : "Submit your project"}
-        </h1>
+      <div className={reviewer ? "app-page space-y-5" : "app-page app-page--reading space-y-5"}>
+        <PageHeader title={reviewer ? "Project reviews" : "My projects"} context={reviewer ? "Learner submissions" : "Portfolio & feedback"} icon={FileText} />
         {reviewer ? <ReviewerView /> : <LearnerView userId={user.id} email={user.email ?? null} />}
       </div>
     </HoneycombLayout>

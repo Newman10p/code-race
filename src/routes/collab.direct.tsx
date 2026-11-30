@@ -1,14 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { ensureDeviceKeys, encryptMessage, decryptMessage } from "@/lib/e2ee";
 import { ChatSurface } from "@/components/chat/ChatSurface";
+import { MessageDate } from "@/components/chat/MessageDate";
 import { ChatBubble } from "@/components/chat/ChatBubble";
 import { ChatAppearanceButton } from "@/components/chat/ChatAppearanceButton";
 import { useChatAppearance } from "@/hooks/useChatAppearance";
-import { Lock, Send, ShieldCheck } from "lucide-react";
+import { Lock, Send, ShieldCheck, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -32,6 +33,7 @@ interface Convo { id: string; user_a: string; user_b: string; user_a_name: strin
 
 function DirectPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { isSetter, isAdmin, isPatron } = useUserRole();
   const { user: requestedUser } = Route.useSearch();
   const { prefs, update, uploadWallpaper, removeWallpaper } = useChatAppearance();
@@ -98,10 +100,15 @@ function DirectPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keys, user]);
 
+  const chooseConversation = async (c: Convo) => {
+    await navigate({ to: "/collab/direct", search: { user: other(c).id } });
+    await openConvo(c);
+  };
+
   const startChat = async (id: string) => {
     if (!user || opening || id === user.id) return;
     const existing = convos.find((c) => (c.user_a === id && c.user_b === user.id) || (c.user_b === id && c.user_a === user.id));
-    if (existing) { await openConvo(existing); return; }
+    if (existing) { await chooseConversation(existing); return; }
     setOpening(true);
     const person = people.find((p) => p.id === id);
     const mine = user.user_metadata?.display_name || user.email || "User";
@@ -110,9 +117,9 @@ function DirectPage() {
     if (error) {
       // Another device may have created the same conversation concurrently.
       const { data: found } = await supabase.from("dm_conversations").select("*").eq("user_a", a).eq("user_b", b).maybeSingle();
-      if (found) { setConvos((prev) => [found as Convo, ...prev]); await openConvo(found as Convo); }
+      if (found) { setConvos((prev) => [found as Convo, ...prev]); await chooseConversation(found as Convo); }
       else toast.error(error.message);
-    } else if (data) { setConvos((prev) => [data as Convo, ...prev]); await openConvo(data as Convo); }
+    } else if (data) { setConvos((prev) => [data as Convo, ...prev]); await chooseConversation(data as Convo); }
     setOpening(false);
   };
 
@@ -147,8 +154,8 @@ function DirectPage() {
   };
 
   return (
-    <div className="grid min-h-[65vh] gap-0 overflow-hidden rounded-lg border hub-border lg:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="border-b border-r-0 hub-border hub-surface p-3 lg:border-b-0 lg:border-r">
+    <div className={active && requestedUser ? "hub-room" : "hub-directory"}>
+      <aside className={active && requestedUser ? "hidden" : "mb-6 border-b hub-border pb-6"}>
         <h2 className="mb-3 text-sm font-semibold hub-text">Private messages</h2>
         {(isSetter || isAdmin || isPatron) && <Input aria-label="Find a person" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find a person…" className="mb-3" />}
         {people.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()) && !convos.some((c) => c.user_a === p.id || c.user_b === p.id)).slice(0, 30).map((p) => (
@@ -160,7 +167,7 @@ function DirectPage() {
         <ul className="space-y-1">
           {convos.map((c) => (
             <li key={c.id}>
-              <Button variant="ghost" onClick={() => openConvo(c)} className={`w-full justify-start truncate text-left text-sm ${active?.id === c.id ? "bg-primary/15 text-primary" : "hub-text-dim"}`}>
+              <Button variant="ghost" onClick={() => chooseConversation(c)} className={`w-full justify-start truncate text-left text-sm ${active?.id === c.id ? "bg-primary/15 text-primary" : "hub-text-dim"}`}>
                 <span className="truncate">{other(c).name || "Student"}</span>
                 {labels[other(c).id] && <ShieldCheck className="ml-auto h-4 w-4 shrink-0 text-primary" aria-label={labels[other(c).id]} />}
               </Button>
@@ -169,7 +176,7 @@ function DirectPage() {
         </ul>
       </aside>
 
-      <ChatSurface prefs={prefs} flat className="min-h-[60vh]">
+      <ChatSurface prefs={prefs} flat className={active && requestedUser ? "chat-stage" : "min-h-[240px]"}>
         {!active ? (
           <div className="flex flex-1 items-center justify-center p-8">
             <p className="text-sm chat-dim">Select a conversation.</p>
@@ -177,26 +184,29 @@ function DirectPage() {
         ) : (
           <>
             <header className="chat-header">
+              <Button asChild variant="ghost" size="icon" className="chat-icon-btn hub-back"><Link to="/collab/direct" search={{ user: undefined }} aria-label="Back to conversations"><ArrowLeft /></Link></Button>
               <Lock className="h-4 w-4" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold chat-strong">{other(active).name || "Student"}</p>
-                <p className="truncate text-xs chat-dim">Encrypted in your browser — the server stores ciphertext only.</p>
+                <p className="truncate text-xs chat-dim">End-to-end encrypted</p>
                  {labels[other(active).id] && <p className="text-xs font-semibold text-primary">Verified {labels[other(active).id]}</p>}
               </div>
               <ChatAppearanceButton prefs={prefs} onChange={update} onUploadWallpaper={uploadWallpaper} onRemoveWallpaper={removeWallpaper} />
             </header>
              {(labels[other(active).id] || labels[user?.id || ""]) && <p className="border-b border-border bg-primary/10 px-4 py-2 text-xs text-foreground">Official communication · School conduct guidelines apply to everyone in this conversation.</p>}
-            <div className="chat-scroll">
-              {items.map((m) => (
+            <div className="chat-scroll" role="log" aria-label="Private messages" aria-live="polite">
+              {items.map((m, index) => (
+                <div key={m.id}><MessageDate at={m.created_at} {...(items[index - 1] ? { previous: items[index - 1]?.created_at } : {})} />
                 <ChatBubble
                   key={m.id}
                   mine={m.sender_id === user?.id}
+                  grouped={items[index - 1]?.sender_id === m.sender_id && new Date(m.created_at).getTime() - new Date(items[index - 1]?.created_at || "").getTime() < 120000}
                   name={m.sender_id === user?.id ? "You" : other(active).name || "Student"}
                    meta={labels[m.sender_id] ? <span className="chat-chip chat-chip--on">{labels[m.sender_id]}</span> : null}
                   time={new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 >
                   {m.text ?? <span className="italic opacity-70">Cannot decrypt on this device</span>}
-                </ChatBubble>
+                </ChatBubble></div>
               ))}
               {items.length === 0 && <p className="py-10 text-center text-sm chat-dim">No messages yet.</p>}
             </div>

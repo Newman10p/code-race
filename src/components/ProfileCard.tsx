@@ -49,33 +49,33 @@ export function ProfileCard() {
   };
 
   return (
-    <GlowCard id="profile" className="mb-8 space-y-4">
+    <section id="profile" className="mb-8 space-y-5 border-b border-border pb-8">
       <div className="flex items-center gap-2">
         <UserRound className="h-5 w-5 text-primary" />
         <h2 className="text-lg font-semibold">My Profile</h2>
       </div>
       <div>
-        <label className="mb-1 block text-sm text-muted-foreground">Username shown to others</label>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. farid_codes" maxLength={32} />
+        <label htmlFor="profile-name" className="mb-1 block text-sm text-muted-foreground">Username shown to others</label>
+        <Input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. farid_codes" maxLength={32} />
         <p className="mt-1 text-xs text-muted-foreground">
           {left === 2 ? "You can change this twice this year." : left === 1 ? "You have 1 name change left this year." : "No name changes left this year."}
         </p>
       </div>
       <div className="grid gap-2 text-sm sm:grid-cols-3">
-        <div className="rounded-lg border border-border bg-card p-3">
+        <div className="border-l border-border pl-3">
           <p className="text-xs text-muted-foreground">Email</p>
           <p className="truncate font-medium">{profile?.email || user.email}</p>
         </div>
-        <div className="rounded-lg border border-border bg-card p-3">
+        <div className="border-l border-border pl-3">
           <p className="text-xs text-muted-foreground">School</p>
           <p className="font-medium">{school || "Not linked to a school"}</p>
         </div>
-        <div className="rounded-lg border border-border bg-card p-3">
+        <div className="border-l border-border pl-3">
           <p className="text-xs text-muted-foreground">Class</p>
           <p className="font-medium">{className || "—"}</p>
         </div>
       </div>
       <Button onClick={save} disabled={busy || left === 0}>Save username</Button>
-    </GlowCard>
+    </section>
   );
 }

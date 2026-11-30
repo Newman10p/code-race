@@ -1,4 +1,8 @@
 # Hub updates
+- [ ] UI refresh: shared navigation and visual foundation.
+- [ ] UI refresh: consistent page layouts, learner library, management and competitions.
+- [ ] UI refresh: wide-screen Hub and all chat screens.
+- [ ] UI refresh: final presentation pass; hands-on testing reserved for the user.
 - [x] Phase 1: center competition questions and finish fullscreen countdown / second-exit disqualification (live testing deferred at user request).
 - [x] Phase 2: text-lesson JSON imports and manual examples; Projects / Profile menu access (live testing deferred at user request).
 - [x] Phase 3/4: patron class registries + bulk add; setter folder sharing; patrons host shared quizzes (testing deferred).

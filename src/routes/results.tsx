@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -78,9 +81,7 @@ function ResultsPage() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -88,16 +89,11 @@ function ResultsPage() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main className="app-page">
         <Link to="/learn" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="mb-1 flex items-center gap-2 text-3xl font-bold tracking-tight">
-          <Trophy className="h-7 w-7 text-primary" /> Published <span className="text-primary">Results</span>
-        </h1>
-        <p className="mb-8 text-muted-foreground">
-          Rankings for every rubric a setter has published. Your own entry is highlighted.
-        </p>
+        <PageHeader title="Published results" context="Scores & feedback" icon={Trophy} />
 
         {rubrics.length === 0 && (
           <GlowCard>
@@ -129,8 +125,8 @@ function ResultsPage() {
                           key={e.id}
                           className={`rounded-lg border p-3 ${mine ? "border-primary bg-primary/10" : "border-border bg-background/50"}`}
                         >
-                          <button
-                            className="flex w-full items-center justify-between text-left"
+                          <Button variant="ghost" aria-expanded={open}
+                            className="flex h-auto w-full items-center justify-between gap-3 text-left"
                             onClick={() => setOpenId(open ? null : e.id)}
                           >
                             <div className="flex items-center gap-3">
@@ -150,10 +146,10 @@ function ResultsPage() {
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="text-lg font-bold">{e.total_score.toFixed(1)}</span>
+                              <span className="font-mono text-lg font-semibold tabular-nums">{e.total_score.toFixed(1)}</span>
                               <ChevronDown className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`} />
                             </div>
-                          </button>
+                          </Button>
                           {open && (
                             <p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm text-muted-foreground">
                               {e.feedback || "No written feedback recorded."}

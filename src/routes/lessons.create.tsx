@@ -213,7 +213,7 @@ function LessonCourseCreator() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="app-page app-page--reading">
         <div className="mb-6 flex items-center gap-3">
           <Link to="/dashboard">
             <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>
@@ -313,7 +313,7 @@ function LessonCourseCreator() {
               />
             </div>
             {bulkWarnings.length > 0 && (
-              <ul className="mt-3 list-inside list-disc rounded-lg border border-yellow-500/40 bg-yellow-500/5 p-3 text-xs text-yellow-500">
+              <ul className="mt-3 list-inside list-disc rounded-lg border border-yellow-500/40 bg-yellow-500/5 p-3 text-xs text-warning">
                 {bulkWarnings.map((w, i) => <li key={i}>{w}</li>)}
               </ul>
             )}

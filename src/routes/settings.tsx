@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { HoneycombLayout } from "@/components/HoneycombLayout";
 import { Navbar } from "@/components/Navbar";
@@ -123,9 +125,7 @@ function SettingsPage() {
     return (
       <HoneycombLayout>
         <Navbar />
-        <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <PageSkeleton />
       </HoneycombLayout>
     );
   }
@@ -133,35 +133,30 @@ function SettingsPage() {
   return (
     <HoneycombLayout>
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="app-page app-page--reading">
         <Link
           to={isSetter ? "/dashboard" : "/learn"}
           className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="mb-1 text-3xl font-bold tracking-tight">
-          <span className="text-primary">Settings</span>
-        </h1>
-        <p className="mb-8 text-muted-foreground">Customize your experience.</p>
+        <PageHeader title="Settings" context="Account & appearance" icon={Palette} />
 
         <ProfileCard />
 
         {/* Theme picker */}
-        <GlowCard className="mb-8">
+        <section className="mb-8 border-b border-border pb-8">
           <div className="mb-4 flex items-center gap-2">
             <Palette className="h-5 w-5 text-primary" />
             <h2 className="text-lg font-semibold">Theme Color</h2>
           </div>
-          <p className="mb-4 text-sm text-muted-foreground">
-            Choose your accent color. The honeycomb glow follows your mouse.
-          </p>
+
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {THEME_OPTIONS.map((opt) => (
-              <button
+              <Button variant="ghost" aria-pressed={theme === opt.value}
                 key={opt.value}
                 onClick={() => setTheme(opt.value)}
-                className={`group relative flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition ${
+                className={`group relative flex flex-col items-center gap-2 h-auto rounded-lg border p-3 transition ${
                   theme === opt.value
                     ? "border-primary bg-primary/10"
                     : "border-border hover:border-primary/50"
@@ -177,14 +172,14 @@ function SettingsPage() {
                     <Check className="h-3 w-3" />
                   </div>
                 )}
-              </button>
+              </Button>
             ))}
           </div>
-        </GlowCard>
+        </section>
 
         {/* Flashcard manager (setters only) */}
         {isSetter && (
-          <GlowCard>
+          <section className="border-t border-border pt-6">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-primary" />
@@ -274,18 +269,18 @@ function SettingsPage() {
                       >
                         {s.is_public ? (<><Lock className="h-3 w-3" /> Unpublish</>) : (<><Globe className="h-3 w-3" /> Publish</>)}
                       </Button>
-                      <button
+                      <Button variant="ghost" size="icon" aria-label="Delete flashcard set"
                         onClick={() => deleteSet(s.id)}
                         className="rounded p-1.5 text-destructive hover:bg-destructive/10"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
               </div>
             )}
-          </GlowCard>
+          </section>
         )}
       </main>
     </HoneycombLayout>
